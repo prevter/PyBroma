@@ -4,7 +4,8 @@ from typing import Optional, Union
 import os
 
 
-class BromaParseError(Exception): ...
+class BromaParseError(Exception):
+    messages: list[str]
 
 
 class FunctionType(IntEnum):
