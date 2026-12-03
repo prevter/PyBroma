@@ -458,7 +458,7 @@ class Class:
         """Parent classes that this class inherits from."""
         ...
 
-    def superclasses_for(self, platform: str):
+    def superclasses_for(self, platform: str) -> list[str]:
         """Names of the superclasses that apply on `platform`, in declaration order."""
         ...
 
