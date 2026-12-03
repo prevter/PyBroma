@@ -37,14 +37,16 @@ class FunctionType(IntEnum):
     Dtor = 2
 
 class AccessModifier(IntEnum):
-    Private = 0
+    Public = 0
     Protected = 1
-    Public = 2
+    Private = 2
+
 
 class OffsetStatus(IntEnum):
     Unbound = 0
     Bound = 1
     Inlined = 2
+
 
 class FieldVariant(IntEnum):
     Inline = 0
@@ -75,6 +77,10 @@ cdef class Attributes:
         return [<str>s for s in broma.list_platforms(self.attributes.missing)]
 
     @property
+    def unhookable(self):
+        return [<str>s for s in broma.list_platforms(self.attributes.unhookable)]
+
+    @property
     def depends(self):
         if not self._depends:
             self._depends = [<str>d for d in self.attributes.depends]
@@ -99,6 +105,7 @@ cdef class Attributes:
         parts = []
         if self.links: parts.append(f"links={self.links!r}")
         if self.missing: parts.append(f"missing={self.missing!r}")
+        if self.unhookable: parts.append(f"unhookable={self.unhookable!r}")
         if self.depends: parts.append(f"depends={self.depends!r}")
         if self.since: parts.append(f"since={self.since!r}")
         if self.renamed_from: parts.append(f"renamed_from={self.renamed_from!r}")
@@ -611,6 +618,43 @@ cdef class Header:
         return hash(self.name)
 
 
+cdef class Superclass:
+    cdef:
+        broma.Superclass sclass
+
+    def __cinit__(self):
+        pass
+
+    @property
+    def name(self): return <str>self.sclass.name
+
+    @property
+    def platform(self):
+        return [<str>s for s in broma.list_platforms(self.sclass.platform)]
+
+    @staticmethod
+    cdef Superclass init(broma.Superclass scls):
+        cdef Superclass _sc = Superclass()
+        _sc.sclass = scls
+        return _sc
+
+    def __str__(self): return self.name
+
+    def __repr__(self):
+        return f"<Superclass {self.name!r} platforms={self.platform!r}>"
+
+    def __eq__(self, object other):
+        if isinstance(other, Superclass):
+            return self.name == other.name
+        elif isinstance(other, str):
+            return self.name == other
+
+        return NotImplemented
+
+    def __hash__(self):
+        return hash(self.name)
+
+
 cdef class Class:
     cdef:
         broma.Class bclass
@@ -635,7 +679,7 @@ cdef class Class:
     @property
     def superclasses(self):
         cdef size_t i
-        cdef string sclass
+        cdef broma.Superclass sclass
 
         # Have we made these into a list?
         # The class itself might not have any superclasses
@@ -643,9 +687,13 @@ cdef class Class:
         if not self._superclasses_ran:
             for i in range(self.bclass.superclasses.size()):
                 sclass = self.bclass.superclasses[i]
-                self._superclasses.append(<str>sclass)
+                self._superclasses.append(Superclass.init(sclass))
             self._superclasses_ran = True
+
         return self._superclasses
+
+    def superclasses_for(self, str platform):
+        return [sc.name for sc in self.superclasses if platform in sc.platform]
 
     @property
     def fields(self):

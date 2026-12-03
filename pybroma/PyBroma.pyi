@@ -19,9 +19,9 @@ class FunctionType(IntEnum):
 class AccessModifier(IntEnum):
     """A member function's access modifier."""
 
-    Private = 0
+    Public = 0
     Protected = 1
-    Public = 2
+    Private = 2
 
 
 class OffsetStatus(IntEnum):
@@ -57,6 +57,11 @@ class Attributes:
     @property
     def missing(self) -> list[str]:
         """Platforms this function or class is missing from. Empty if universally present."""
+        ...
+
+    @property
+    def unhookable(self) -> list[str]:
+        """Platforms this function cannot be hooked on."""
         ...
 
     @property
@@ -280,7 +285,7 @@ class PadField:
 class InlineField:
     @property
     def inner(self) -> str:
-        """The inline body of the function as a raw string."""
+        """The full inline definition of the function as a raw string (including function name and signature)."""
         ...
 
     def __repr__(self) -> str: ...
@@ -412,6 +417,25 @@ class Header:
     def __hash__(self) -> int: ...
 
 
+class Superclass:
+    """A superclass inherited by a class."""
+
+    @property
+    def name(self) -> str:
+        """The name of the superclass."""
+        ...
+
+    @property
+    def platform(self) -> list[str]:
+        """Platforms this superclass is present on. All platforms listed if none specified."""
+        ...
+
+    def __str__(self) -> str: ...
+    def __repr__(self) -> str: ...
+    def __eq__(self, value: object) -> bool: ...
+    def __hash__(self) -> int: ...
+
+
 class Class:
     """A Broma class instance."""
 
@@ -430,8 +454,12 @@ class Class:
         ...
 
     @property
-    def superclasses(self) -> list[str]:
+    def superclasses(self) -> list[Superclass]:
         """Parent classes that this class inherits from."""
+        ...
+
+    def superclasses_for(self, platform: str):
+        """Names of the superclasses that apply on `platform`, in declaration order."""
         ...
 
     @property

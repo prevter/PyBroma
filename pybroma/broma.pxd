@@ -22,6 +22,7 @@ cdef extern from "ast.hpp" namespace "broma" nogil:
         string docs # Any docstring pulled from a `[[docs(...)]]` attribute.
         Platform links # All the platforms that link the class or function
         Platform missing # All the platforms that are missing the class or function
+        Platform unhookable # All the platforms that the class or function is unhookable on
         vector[string] depends # List of classes that this class or function depends on
         string since # The Geode SDK version that this class or function was introduced in.
         vector[string] renamed_from # Prior names for the attributed property.
@@ -52,9 +53,9 @@ cdef extern from "ast.hpp" namespace "broma" nogil:
         Dtor = 2 # A destructor.
 
     enum class AccessModifier:
-        Private = 0
+        Public = 0
         Protected = 1
-        Public = 2
+        Private = 2
 
     cdef cppclass MemberFunctionProto(FunctionProto):
         FunctionType type
@@ -105,10 +106,14 @@ cdef extern from "ast.hpp" namespace "broma" nogil:
         string source
         size_t line
 
+    struct Superclass:
+        string name
+        Platform platform
+
     struct Class:
         Attributes attributes
         string name # The name of the class.
-        vector[string] superclasses # Parent classes that the current class inherits.
+        vector[Superclass] superclasses # Parent classes that the current class inherits.
         vector[Field] fields # All the fields parsed in the class.
         string source # The Broma file this class was sourced from.
         size_t line
